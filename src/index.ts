@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { Faker, allLocales } from '@faker-js/faker';
 import type { ApijackPlugin, CustomResolver } from '@apijack/core';
 import { buildFakerResolver } from './resolver';
@@ -7,6 +8,10 @@ export interface FakerOptions {
     seed?: number;
     locale?: string;
 }
+
+// The installed package's own version, for `plugins list`. Read at runtime: src/ and
+// dist/ both sit one level below package.json, which npm always ships.
+const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
 
 function resolveLocale(localeKey: string | undefined): typeof allLocales[keyof typeof allLocales] {
     const key = localeKey ?? 'en';
@@ -20,7 +25,7 @@ function resolveLocale(localeKey: string | undefined): typeof allLocales[keyof t
 export default function faker(defaults: FakerOptions = {}): ApijackPlugin {
     return {
         name: 'faker',
-        version: '1.0.0',
+        version,
         __package: { name: '@apijack/plugin-faker' },
         createRoutineResolvers: (opts: unknown): Record<string, CustomResolver> => {
             const merged: FakerOptions = { ...defaults, ...((opts as FakerOptions) ?? {}) };

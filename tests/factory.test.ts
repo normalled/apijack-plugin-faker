@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import faker from '../src/index';
+import pkg from '../package.json';
 
 describe('faker() factory', () => {
     test('returns plugin with name "faker" and version', () => {
         const p = faker();
         expect(p.name).toBe('faker');
-        expect(p.version).toBe('1.0.0');
+        // The package's own version, not a hardcoded one.
+        expect(p.version).toBe(pkg.version);
         expect(p.__package?.name).toBe('@apijack/plugin-faker');
     });
 
